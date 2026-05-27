@@ -1,8 +1,19 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle } from 'lucide-react'
+
+const info = [
+  { icon: MapPin,  label: 'Dirección', value: 'Calle 123 #45-67, Ciudad' },
+  { icon: Phone,   label: 'Teléfono',  value: '+57 300 000 0000' },
+  { icon: Mail,    label: 'Email',     value: 'info@minegocio.com' },
+  { icon: Clock,   label: 'Horario',   value: 'Lun–Vie: 8am – 6pm' },
+]
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const [sent, setSent] = useState(false)
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, margin: '-60px' })
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -14,12 +25,16 @@ export default function Contact() {
 
   return (
     <section id="contacto" className="py-24 bg-gradient-to-br from-primary-700 to-primary-600">
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-6xl mx-auto px-6" ref={ref}>
         <div className="grid md:grid-cols-2 gap-16 items-center">
 
-          {/* Left text */}
-          <div className="text-white">
-            <span className="bg-white/20 text-white text-sm font-medium px-4 py-1.5 rounded-full backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.7 }}
+            className="text-white"
+          >
+            <span className="bg-white/20 text-white text-sm font-medium px-4 py-1.5 rounded-full backdrop-blur-sm border border-white/20">
               Hablemos
             </span>
             <h2 className="mt-6 text-4xl md:text-5xl font-extrabold leading-tight">
@@ -31,28 +46,39 @@ export default function Contact() {
             </p>
 
             <div className="mt-10 space-y-5">
-              {[
-                { icon: '📍', label: 'Dirección', value: 'Calle 123 #45-67, Ciudad' },
-                { icon: '📞', label: 'Teléfono', value: '+57 300 000 0000' },
-                { icon: '✉️', label: 'Email', value: 'info@minegocio.com' },
-                { icon: '🕐', label: 'Horario', value: 'Lun–Vie: 8am – 6pm' },
-              ].map((item) => (
-                <div key={item.label} className="flex items-center gap-4">
-                  <span className="text-2xl">{item.icon}</span>
-                  <div>
-                    <p className="text-white/60 text-xs">{item.label}</p>
-                    <p className="text-white font-medium">{item.value}</p>
+              {info.map(({ icon: Icon, label, value }, i) => (
+                <motion.div
+                  key={label}
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={inView ? { opacity: 1, x: 0 } : {}}
+                  transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
+                  className="flex items-center gap-4"
+                >
+                  <div className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
+                    <Icon className="w-5 h-5 text-white" />
                   </div>
-                </div>
+                  <div>
+                    <p className="text-white/60 text-xs">{label}</p>
+                    <p className="text-white font-medium">{value}</p>
+                  </div>
+                </motion.div>
               ))}
             </div>
-          </div>
+          </motion.div>
 
-          {/* Form */}
-          <div className="bg-white rounded-3xl p-8 shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="bg-white rounded-3xl p-8 shadow-2xl"
+          >
             {sent ? (
-              <div className="text-center py-10">
-                <div className="text-6xl mb-4">✅</div>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="text-center py-10"
+              >
+                <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
                 <h3 className="text-2xl font-bold text-gray-900">¡Mensaje enviado!</h3>
                 <p className="text-gray-500 mt-2">Nos pondremos en contacto pronto.</p>
                 <button
@@ -61,7 +87,7 @@ export default function Contact() {
                 >
                   Enviar otro mensaje
                 </button>
-              </div>
+              </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">Envíanos un mensaje</h3>
@@ -120,13 +146,14 @@ export default function Contact() {
 
                 <button
                   type="submit"
-                  className="w-full bg-primary-600 text-white font-bold py-4 rounded-xl hover:bg-primary-700 transition-colors text-lg"
+                  className="w-full bg-primary-600 text-white font-bold py-4 rounded-xl hover:bg-primary-700 transition-all hover:shadow-lg flex items-center justify-center gap-2 group text-lg"
                 >
                   Enviar mensaje
+                  <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
               </form>
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

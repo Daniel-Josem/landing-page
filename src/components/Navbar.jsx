@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Menu, X, Zap } from 'lucide-react'
 
 const links = [
   { label: 'Inicio', href: '#hero' },
@@ -19,71 +21,75 @@ export default function Navbar() {
   }, [])
 
   return (
-    <header
+    <motion.header
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: 'easeOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white shadow-md py-3' : 'bg-transparent py-5'
+        scrolled ? 'bg-white/95 backdrop-blur-md shadow-md py-3' : 'bg-transparent py-5'
       }`}
     >
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
-        <a href="#hero" className="text-2xl font-bold text-primary-600">
+        <a href="#hero" className="flex items-center gap-2 text-2xl font-bold text-primary-600">
+          <Zap className="w-6 h-6 text-accent-500" />
           Mi<span className="text-accent-500">Negocio</span>
         </a>
 
-        {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-8">
           {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors"
+              className="text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors relative group"
             >
               {l.label}
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 group-hover:w-full transition-all duration-300" />
             </a>
           ))}
           <a
             href="#contacto"
-            className="bg-primary-600 text-white text-sm font-semibold px-5 py-2 rounded-full hover:bg-primary-700 transition-colors"
+            className="bg-primary-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-700 transition-all hover:shadow-lg hover:shadow-primary-200"
           >
             Cotizar
           </a>
         </nav>
 
-        {/* Mobile burger */}
         <button
           className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Abrir menú"
         >
-          <div className="space-y-1.5">
-            <span className={`block w-6 h-0.5 bg-gray-700 transition-transform ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
-            <span className={`block w-6 h-0.5 bg-gray-700 transition-opacity ${menuOpen ? 'opacity-0' : ''}`} />
-            <span className={`block w-6 h-0.5 bg-gray-700 transition-transform ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
-          </div>
+          {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
 
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div className="md:hidden bg-white border-t shadow-lg px-6 py-4 flex flex-col gap-4">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={() => setMenuOpen(false)}
-              className="text-gray-700 font-medium hover:text-primary-600 transition-colors"
-            >
-              {l.label}
-            </a>
-          ))}
-          <a
-            href="#contacto"
-            onClick={() => setMenuOpen(false)}
-            className="bg-primary-600 text-white text-center font-semibold px-5 py-2 rounded-full hover:bg-primary-700 transition-colors"
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden bg-white border-t shadow-lg px-6 py-4 flex flex-col gap-4 overflow-hidden"
           >
-            Cotizar
-          </a>
-        </div>
-      )}
-    </header>
+            {links.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setMenuOpen(false)}
+                className="text-gray-700 font-medium hover:text-primary-600 transition-colors"
+              >
+                {l.label}
+              </a>
+            ))}
+            <a
+              href="#contacto"
+              onClick={() => setMenuOpen(false)}
+              className="bg-primary-600 text-white text-center font-semibold px-5 py-2 rounded-full"
+            >
+              Cotizar
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
   )
 }
